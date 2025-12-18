@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>The Culture Shift: Leadership Pathways</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --panel:#ffffff;
+      --panel2:#f6f7fb;
+      --line:#d7dbe7;
+      --line2:#c7ccda;
+      --txt:#111827;
+      --muted:rgba(17,24,39,.78);
+      --good:#1f7a4a; --warn:#a6771a; --bad:#9a2a2a;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Arial}
+    .wrap{max-width:1100px;margin:0 auto;padding:22px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 10px 24px rgba(0,0,0,.06)}
+    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .sp{flex:1}
+    .h1{font-size:18px;margin:0 0 6px}
+    .h2{font-size:13px;margin:0 0 8px;opacity:.92}
+    .muted{color:var(--muted)}
+    .pill{display:inline-flex;gap:8px;align-items:center;padding:7px 10px;border-radius:999px;background:#eef2ff;border:1px solid var(--line2);font-size:12px}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap}
+    .tab{padding:9px 12px;border-radius:12px;background:#f3f4f6;border:1px solid var(--line2);cursor:pointer;font-size:13px}
+    .tab.active{background:#e5e7eb}
+    button{background:#111827;color:white;border:1px solid #111827;border-radius:12px;padding:10px 12px;cursor:pointer}
+    button:hover{filter:brightness(1.05)}
+    button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line2)}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    @media (max-width:900px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+    .stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px}
+    .stat .k{font-size:12px;opacity:.85}
+    .stat .v{font-size:18px;margin-top:2px}
+    .meter{height:10px;border-radius:999px;background:#ffffff;border:1px solid var(--line);overflow:hidden;margin-top:8px}
+    .bar{height:100%;width:50%}
+    .choiceBtn{width:100%;text-align:left;margin:6px 0;background:#111827;color:#fff}
+    .hr{height:1px;background:var(--line);margin:12px 0}
+    .mini{font-size:12px;opacity:.85}
+    .tag{display:inline-block;padding:6px 9px;border-radius:999px;border:1px solid var(--line2);background:#f9fafb;font-size:12px;margin:4px 6px 0 0}
+    .list{display:flex;flex-wrap:wrap}
+    .scoreBox{background:#ffffff;border:1px dashed #c7ccda;border-radius:16px;padding:12px}
+    .hidden{display:none!important}
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="pill">🌐 The Culture Shift: Leadership Pathways</div>
+      </div>
+      <div class="sp"></div>
+      <button class="ghost" onclick="resetAll()">Reset</button>
+    </div>
+    <div class="hr"></div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+
+  <!-- MAIN PLAY AREA -->
+  <div class="card" id="playCard">
+    <div class="row">
+      <div class="pill" id="seasonPill">Season —</div>
+      <div class="pill" id="episodePill">Episode —</div>
+      <div class="sp"></div>
+      <button class="ghost" onclick="prevScene()">← Back</button>
+      <button class="ghost" onclick="nextScene()">Next →</button>
+    </div>
+    <div class="hr"></div>
+
+    <div id="sceneTitle" class="h1"></div>
+    <div id="sceneText" class="muted" style="white-space:pre-wrap"></div>
+
+    <div class="hr"></div>
+    <div class="h2">Choose your response</div>
+    <div id="choices"></div>
+
+    <div id="outcomeCard" class="card hidden" style="margin:12px 0 0;background:#f9fafb;border-style:dashed">
+      <div class="h2">Outcome</div>
+      <div class="muted" id="outcomeStats"></div>
+      <div class="hr"></div>
+      <div><b>Profile reveal:</b> <span id="outcomeReveal"></span></div>
+      <div class="hr"></div>
+      <div class="row">
+        <button onclick="continueAfterOutcome()">Continue</button>
+        <button class="ghost" onclick="closeOutcome()">Close</button>
+      </div>
+      <div class="mini muted" style="margin-top:8px">
+        This episode has <b>3 steps</b>. After your first response, the scenario adapts so we can test whether you can bounce back.
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE DASHBOARD (BOTTOM) -->
+  <div class="card">
+    <div class="row">
+      <div class="h2">Live Dashboard</div>
+      <div class="sp"></div>
+      <div class="pill" id="badgePill">Badge: —</div>
+      <div class="pill" id="archetypePill">Archetype: —</div>
+    </div>
+
+    <div class="grid" style="margin-top:10px">
+      <div class="stat">
+        <div class="k">Trust</div><div class="v" id="trust">50</div>
+        <div class="meter"><div class="bar" id="trustBar"></div></div>
+      </div>
+      <div class="stat">
+        <div class="k">Retention Risk</div><div class="v" id="risk">50</div>
+        <div class="meter"><div class="bar" id="riskBar"></div></div>
+      </div>
+      <div class="stat">
+        <div class="k">Team Morale</div><div class="v" id="morale">50</div>
+        <div class="meter"><div class="bar" id="moraleBar"></div></div>
+      </div>
+      <div class="stat">
+        <div class="k">AI Adoption Readiness</div><div class="v" id="ai">50</div>
+        <div class="meter"><div class="bar" id="aiBar"></div></div>
+      </div>
+    </div>
+
+    <div class="hr"></div>
+
+    <div class="scoreBox">
+      <div class="h2">Trait Signals (built from your choices)</div>
+      <div class="list" id="traitTags"></div>
+      <div class="mini muted" style="margin-top:8px">
+        Traits update as you play. The game uses them to identify strengths and “shadow traits”.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SEASONS = [
+  {
+    id:"S1",
+    name:"Season 1 — Foundations",
+    subtitle:"Relationships • Stress • Feedback",
+    episodes:[
+      {
+        ep:"E1",
+        title:"Episode 1 — The First Crack",
+        sceneTitle:"Chapter 1: The First Crack",
+        theme:"retention + trust",
+        text:`Your top performer, Alex, has been quiet lately.
+Today they ask for 10 minutes.
+
+Alex:
+“Hey… just letting you know, I’m not sure this role is for me anymore.”`,
+        choices:[
+          { label:"A) “If this is about workload, we all have pressure. Let’s push through.”",
+            delta:{trust:-15,risk:+40,morale:-10,ai:0},
+            reveal:"Risk of Blind Leadership (task-first, empathy-low).",
+            traits:{task_focus:+2, empathy:-2, conflict_tolerance:+1}
+          },
+          { label:"B) “Thanks for sharing. Tell me what’s been on your mind.”",
+            delta:{trust:+25,risk:-20,morale:+10,ai:+5},
+            reveal:"Relational Leader with Coaching Strength (creates safety).",
+            traits:{empathy:+2, coaching:+2, self_awareness:+1}
+          },
+          { label:"C) “What would make you excited to stay?”",
+            delta:{trust:+10,risk:-10,morale:+5,ai:+10},
+            reveal:"Solution-Oriented Leader (personalizes motivation).",
+            traits:{coaching:+1, adaptability_ai:+2, self_awareness:+1}
+          },
+          { label:"D) “Let’s go through your KPIs.”",
+            delta:{trust:-10,risk:+20,morale:-5,ai:+5},
+            reveal:"Operational Prioritizer (structure high, people-skill gap).",
+            traits:{task_focus:+2, empathy:-1, coaching:-1}
+          }
+        ]
+      },
+      {
+        ep:"E2",
+        title:"Episode 2 — The Invisible Load",
+        sceneTitle:"Chapter 2: The Smile That Slipped",
+        theme:"stress + workload",
+        text:`Maya is delivering but looks strained: faster typing, no breaks, apologizes for everything.
+
+Maya:
+“Can we talk 10 mins? I’m fine… just tired.”`,
+        choices:[
+          { label:"A) “You’re doing great. Hang in there—temporary period.”",
+            delta:{trust:-5,risk:+15,morale:-5,ai:0},
+            reveal:"Comforting but minimizing (stress remains unspoken).",
+            traits:{empathy:-1, resilience:+1, coaching:-1}
+          },
+          { label:"B) “Walk me through your last 2 days—what drains you most?”",
+            delta:{trust:+20,risk:-15,morale:+10,ai:+5},
+            reveal:"Supportive + diagnostic (you surface the real load).",
+            traits:{empathy:+2, coaching:+1, self_awareness:+1}
+          },
+          { label:"C) “I’m noticing overcompensation—what happens if you slow down?”",
+            delta:{trust:+10,risk:-10,morale:+5,ai:+10},
+            reveal:"Deep coaching (you challenge patterns safely).",
+            traits:{coaching:+2, self_awareness:+2, conflict_tolerance:+1}
+          },
+          { label:"D) “Are you still on track with targets?”",
+            delta:{trust:-10,risk:+20,morale:-10,ai:0},
+            reveal:"Business-first, emotion-miss (risk escalates).",
+            traits:{task_focus:+2, empathy:-2}
+          }
+        ]
+      },
+      {
+        ep:"E3",
+        title:"Episode 3 — The Feedback Spiral",
+        sceneTitle:"Chapter 3: The Same Mistake",
+        theme:"feedback + trust",
+        text:`Alex made a high-impact mistake—twice. Client escalation risk is rising.
+
+Alex:
+“I’m doing my best. This is nitpicking.”`,
+        choices:[
+          { label:"A) “If you can’t handle feedback, that’s a bigger problem.”",
+            delta:{trust:-20,risk:+25,morale:-10,ai:-5},
+            reveal:"Harsh truth without safety (trust bank drops).",
+            traits:{conflict_tolerance:+2, empathy:-2, coaching:-1}
+          },
+          { label:"B) “Separate intent from impact. Here’s what happened, the risk, and the standard.”",
+            delta:{trust:+15,risk:-10,morale:+10,ai:+10},
+            reveal:"Balanced accountability (clarity + safety).",
+            traits:{coaching:+2, empathy:+1, task_focus:+1}
+          },
+          { label:"C) “Maybe I’m overreacting. Let’s forget it.”",
+            delta:{trust:-5,risk:0,morale:-10,ai:-10},
+            reveal:"Avoidant (standards erode).",
+            traits:{conflict_tolerance:-2, resilience:-1}
+          },
+          { label:"D) “What’s breaking: training, time, tools, or unclear rules?”",
+            delta:{trust:+10,risk:-5,morale:+5,ai:+15},
+            reveal:"Systems-minded coaching (fix root cause).",
+            traits:{adaptability_ai:+2, coaching:+1, task_focus:+1}
+          }
+        ]
+      }
+    ]
+  },
+
+  {
+    id:"S2",
+    name:"Season 2 — Retention & Motivation",
+    subtitle:"Flight risk • Toxic ripple • Recognition",
+    episodes:[
+      {
+        ep:"E4",
+        title:"Episode 4 — The Flight Risk",
+        sceneTitle:"Chapter 4: The Calendar Block",
+        theme:"retention interview",
+        text:`You notice a private calendar block on Jordan’s calendar: “Interview — confidential”.
+Jordan asks:
+“Do you have 15 minutes today?”`,
+        choices:[
+          { label:"A) “If you’re leaving, tell me now so I can plan.”",
+            delta:{trust:-15,risk:+30,morale:-5,ai:0},
+            reveal:"Fear-based control (scarcity mindset).",
+            traits:{task_focus:+2, empathy:-2, conflict_tolerance:+1}
+          },
+          { label:"B) “I won’t try to trap you—my goal is to understand what’s changing.”",
+            delta:{trust:+20,risk:-15,morale:+10,ai:+5},
+            reveal:"Safety builder (invites truth).",
+            traits:{empathy:+2, coaching:+1, resilience:+1}
+          },
+          { label:"C) “Stay/Go map: what makes you stay vs pushes you away?”",
+            delta:{trust:+15,risk:-10,morale:+5,ai:+10},
+            reveal:"Structured retention interviewer.",
+            traits:{coaching:+2, task_focus:+1, self_awareness:+1}
+          },
+          { label:"D) “I can’t change salary—let’s focus on what I can control.”",
+            delta:{trust:-5,risk:+10,morale:-5,ai:0},
+            reveal:"Avoids sensitive topic too early.",
+            traits:{empathy:-1, conflict_tolerance:-1}
+          }
+        ]
+      },
+      {
+        ep:"E5",
+        title:"Episode 5 — The Ripple Effect",
+        sceneTitle:"Chapter 5: The Joke That Landed Wrong",
+        theme:"team conflict",
+        text:`In a team meeting, Sam says sarcastically:
+“Here we go again—another ‘great idea’ from leadership.”
+Some laugh. Two go quiet.`,
+        choices:[
+          { label:"A) Ignore it and move on.",
+            delta:{trust:-5,risk:+10,morale:-10,ai:-5},
+            reveal:"Conflict avoided (ripple expands).",
+            traits:{conflict_tolerance:-2, resilience:-1}
+          },
+          { label:"B) “Pause—what’s the real concern, without sarcasm?”",
+            delta:{trust:+15,risk:-5,morale:+10,ai:+5},
+            reveal:"Boundary + curiosity (ripple shrinks).",
+            traits:{conflict_tolerance:+2, empathy:+1, coaching:+1}
+          },
+          { label:"C) “That’s unprofessional.” (public call-out)",
+            delta:{trust:-10,risk:+15,morale:-5,ai:0},
+            reveal:"Correct but unsafe delivery (polarization risk).",
+            traits:{conflict_tolerance:+1, empathy:-2}
+          },
+          { label:"D) “Let’s take this offline—Sam, stay after.”",
+            delta:{trust:+5,risk:0,morale:+5,ai:+5},
+            reveal:"Tactical de-escalator (repair requires follow-through).",
+            traits:{conflict_tolerance:+1, coaching:+1}
+          }
+        ]
+      },
+      {
+        ep:"E6",
+        title:"Episode 6 — The Recognition Gap",
+        sceneTitle:"Chapter 6: The Quiet Win",
+        theme:"recognition",
+        text:`The team hit a tough KPI milestone.
+Lina did key behind-the-scenes work—no one mentions it.
+After the meeting, Lina looks disengaged.`,
+        choices:[
+          { label:"A) Generic: “Good job everyone.”",
+            delta:{trust:0,risk:+10,morale:0,ai:0},
+            reveal:"Misses individuality (micro-disengagement grows).",
+            traits:{empathy:-1, coaching:-1}
+          },
+          { label:"B) Specific: “Lina, your work unblocked us. What are you proud of?”",
+            delta:{trust:+15,risk:-10,morale:+10,ai:+5},
+            reveal:"Precision recognition (trust grows).",
+            traits:{empathy:+2, coaching:+1, self_awareness:+1}
+          },
+          { label:"C) Reward-only: “I’ll nominate you for a bonus.”",
+            delta:{trust:+5,risk:-5,morale:+5,ai:0},
+            reveal:"Helpful but narrow (extrinsic-heavy).",
+            traits:{task_focus:+1, empathy:+1}
+          },
+          { label:"D) Motive language: “What motivates you most right now?”",
+            delta:{trust:+10,risk:-10,morale:+5,ai:+10},
+            reveal:"Personalized motivator (deep engagement).",
+            traits:{coaching:+2, adaptability_ai:+1, self_awareness:+2}
+          }
+        ]
+      }
+    ]
+  },
+
+  {
+    id:"S3",
+    name:"Season 3 — AI-Era Transformation",
+    subtitle:"Fear • Upskilling • Fatigue",
+    episodes:[
+      {
+        ep:"E7",
+        title:"Episode 7 — The AI Storm",
+        sceneTitle:"Chapter 7: Are We Next?",
+        theme:"change anxiety",
+        text:`A rumor spreads: “AI is replacing our roles.”
+In a huddle someone asks:
+“So… should we start looking elsewhere?”`,
+        choices:[
+          { label:"A) “Ignore rumors. Focus on your work.”",
+            delta:{trust:-10,risk:+20,morale:-10,ai:-10},
+            reveal:"Avoids uncertainty (readiness drops).",
+            traits:{resilience:-1, empathy:-1}
+          },
+          { label:"B) “Here’s what we know, don’t know, and the next update date.”",
+            delta:{trust:+15,risk:-10,morale:+10,ai:+15},
+            reveal:"Transparent stabilizer.",
+            traits:{self_awareness:+1, coaching:+1, adaptability_ai:+2}
+          },
+          { label:"C) “AI will help us—those who adapt will be fine.”",
+            delta:{trust:+5,risk:0,morale:-5,ai:+10},
+            reveal:"Motivating but can feel threatening (tone risk).",
+            traits:{adaptability_ai:+2, empathy:-1}
+          },
+          { label:"D) “Map fears → needs, then build a team plan.”",
+            delta:{trust:+20,risk:-15,morale:+10,ai:+10},
+            reveal:"Fear-to-action facilitator.",
+            traits:{coaching:+2, empathy:+1, resilience:+1}
+          }
+        ]
+      },
+      {
+        ep:"E8",
+        title:"Episode 8 — The Upskilling Pivot",
+        sceneTitle:"Chapter 8: Time Is the Problem",
+        theme:"upskilling",
+        text:`You announce optional training on AI-assisted workflows.
+Tariq says:
+“Love the idea. But when am I supposed to learn this?”`,
+        choices:[
+          { label:"A) “Upskilling is personal responsibility.”",
+            delta:{trust:-10,risk:+15,morale:-10,ai:+5},
+            reveal:"Under-supports learning (culture weak).",
+            traits:{task_focus:+2, empathy:-2}
+          },
+          { label:"B) “We’ll carve protected learning time and reduce low-value tasks.”",
+            delta:{trust:+15,risk:-10,morale:+10,ai:+15},
+            reveal:"Enables growth structurally.",
+            traits:{adaptability_ai:+2, coaching:+1, task_focus:+1}
+          },
+          { label:"C) “Let’s scan skills: what would make next month easier?”",
+            delta:{trust:+10,risk:-5,morale:+5,ai:+15},
+            reveal:"Practical developer mindset.",
+            traits:{coaching:+2, adaptability_ai:+2}
+          },
+          { label:"D) “We’ll train top performers first.”",
+            delta:{trust:-5,risk:+10,morale:-10,ai:+10},
+            reveal:"Creates haves/have-nots (bias risk).",
+            traits:{bias_risk:+2, empathy:-1}
+          }
+        ]
+      },
+      {
+        ep:"E9",
+        title:"Episode 9 — The Transformation Pulse",
+        sceneTitle:"Chapter 9: Another Initiative",
+        theme:"change fatigue",
+        text:`You roll out a new process.
+Someone mutters:
+“Great. Another change. We’re exhausted.”`,
+        choices:[
+          { label:"A) “This is non-negotiable. Just do it.”",
+            delta:{trust:-15,risk:+15,morale:-15,ai:+5},
+            reveal:"Force without care (fatigue worsens).",
+            traits:{task_focus:+2, empathy:-2}
+          },
+          { label:"B) “We sunset one thing before adding another. What should we stop?”",
+            delta:{trust:+15,risk:-10,morale:+15,ai:+10},
+            reveal:"Sustainable change leader.",
+            traits:{self_awareness:+2, coaching:+1, resilience:+1}
+          },
+          { label:"C) “What’s hardest: priorities, tools, rework, emotional load?”",
+            delta:{trust:+10,risk:-5,morale:+10,ai:+10},
+            reveal:"Pulse-checker (listens and adjusts).",
+            traits:{empathy:+1, coaching:+1, self_awareness:+1}
+          },
+          { label:"D) “Let’s protect human value—what do we stop doing to reduce load?”",
+            delta:{trust:+10,risk:-5,morale:+10,ai:+15},
+            reveal:"Meaning-maker (purpose increases).",
+            traits:{adaptability_ai:+2, empathy:+1}
+          }
+        ]
+      }
+    ]
+  },
+
+  {
+    id:"S4",
+    name:"Season 4 — Performance & Boundaries",
+    subtitle:"Accountability • High performer • Demotion",
+    episodes:[
+      {
+        ep:"E10",
+        title:"Episode 10 — The Accountability Mirror",
+        sceneTitle:"Chapter 10: Nice, But Slipping",
+        theme:"accountability",
+        text:`Chris is kind and loved, but consistently late on deliverables.
+Chris says:
+“I’m trying… I’ve had a lot going on.”`,
+        choices:[
+          { label:"A) “No worries—take your time.”",
+            delta:{trust:+5,risk:0,morale:-10,ai:-5},
+            reveal:"Compassion without accountability (fairness drops).",
+            traits:{conflict_tolerance:-2, empathy:+1}
+          },
+          { label:"B) “I care—and reliability still matters. One clear commitment for next week.”",
+            delta:{trust:+15,risk:-5,morale:+10,ai:+10},
+            reveal:"Balanced leader (clarity + care).",
+            traits:{coaching:+2, task_focus:+1, empathy:+1}
+          },
+          { label:"C) “This can’t continue. Fix it.”",
+            delta:{trust:-10,risk:+10,morale:-5,ai:+5},
+            reveal:"Clear but unsafe (fear-based compliance).",
+            traits:{task_focus:+2, empathy:-2, conflict_tolerance:+1}
+          },
+          { label:"D) “What support do you need—and what will you stop doing to meet it?”",
+            delta:{trust:+10,risk:-5,morale:+5,ai:+10},
+            reveal:"Coaches trade-offs (boundaries + support).",
+            traits:{coaching:+2, self_awareness:+1, empathy:+1}
+          }
+        ]
+      },
+      {
+        ep:"E11",
+        title:"Episode 11 — The Untouchable High Performer",
+        sceneTitle:"Chapter 11: The Eye Roll",
+        theme:"toxic high performer",
+        text:`Nina is a top performer—but undermines peers with sarcasm and eye-rolls.
+A teammate tells you:
+“She makes us feel small.”`,
+        choices:[
+          { label:"A) “She delivers results. Let’s not be sensitive.”",
+            delta:{trust:-15,risk:+20,morale:-20,ai:-5},
+            reveal:"Results over culture (toxic talent tolerated).",
+            traits:{bias_risk:+2, empathy:-2, task_focus:+2}
+          },
+          { label:"B) “Your performance is strong—and your influence is hurting the team. Both matter.”",
+            delta:{trust:+10,risk:-5,morale:+15,ai:+5},
+            reveal:"Culture-enforcing leader.",
+            traits:{conflict_tolerance:+2, coaching:+1, empathy:+1}
+          },
+          { label:"C) “Let’s all be respectful.” (generic)",
+            delta:{trust:-5,risk:+10,morale:-5,ai:0},
+            reveal:"Avoids the person (behavior persists).",
+            traits:{conflict_tolerance:-2}
+          },
+          { label:"D) “I want you as a role model—help raise the bar.”",
+            delta:{trust:+5,risk:0,morale:+5,ai:+5},
+            reveal:"Reframes status into leadership (needs accountability).",
+            traits:{coaching:+1, self_awareness:+1}
+          }
+        ]
+      },
+      {
+        ep:"E12",
+        title:"Episode 12 — The Demotion Dilemma",
+        sceneTitle:"Chapter 12: The Closed Door",
+        theme:"difficult news",
+        text:`You must demote Elena due to sustained role mismatch.
+Elena says:
+“So all my effort meant nothing?”`,
+        choices:[
+          { label:"A) “This is final. HR approved it.”",
+            delta:{trust:-20,risk:+10,morale:-10,ai:0},
+            reveal:"Authority shield (dignity loss).",
+            traits:{empathy:-2, conflict_tolerance:+1}
+          },
+          { label:"B) “Your effort matters. This is role fit and impact—not your worth. Here’s the path forward.”",
+            delta:{trust:+10,risk:-5,morale:+10,ai:+5},
+            reveal:"Dignity-first leader.",
+            traits:{empathy:+2, coaching:+1, resilience:+1}
+          },
+          { label:"C) “Rescue/redirect plan with timelines: scope, team, or transition.”",
+            delta:{trust:+10,risk:-5,morale:+5,ai:+10},
+            reveal:"Development-forward, still accountable.",
+            traits:{coaching:+2, self_awareness:+1, conflict_tolerance:+1}
+          },
+          { label:"D) “I didn’t want this either.”",
+            delta:{trust:-5,risk:0,morale:-5,ai:0},
+            reveal:"Avoids ownership (confidence drops).",
+            traits:{self_awareness:-1, resilience:-1}
+          }
+        ]
+      }
+    ]
+  },
+
+  {
+    id:"S5",
+    name:"Season 5 — Assets & Fit",
+    subtitle:"Potential • Mismatch • Finale",
+    episodes:[
+      {
+        ep:"E13",
+        title:"Episode 13 — The Hidden Gem",
+        sceneTitle:"Chapter 13: Quiet, But Rising",
+        theme:"potential spotting",
+        text:`New hire Sofia is quiet in meetings, but consistently improves processes and helps peers.
+A senior says:
+“She’s too junior to lead anything.”`,
+        choices:[
+          { label:"A) “Let’s keep her in her lane.”",
+            delta:{trust:-5,risk:+10,morale:-5,ai:-5},
+            reveal:"Status bias (potential ignored).",
+            traits:{bias_risk:+2, empathy:-1}
+          },
+          { label:"B) “Let’s evaluate behaviors: initiative, learning speed, influence, problem-solving.”",
+            delta:{trust:+10,risk:-10,morale:+5,ai:+10},
+            reveal:"Potential-spotter (evidence-based).",
+            traits:{self_awareness:+1, coaching:+1, bias_risk:-1}
+          },
+          { label:"C) “Own a small project with check-ins.”",
+            delta:{trust:+15,risk:-10,morale:+5,ai:+10},
+            reveal:"Developer-leader (delegates safely).",
+            traits:{coaching:+2, task_focus:+1, empathy:+1}
+          },
+          { label:"D) Public “test” in the meeting.",
+            delta:{trust:-10,risk:+10,morale:-5,ai:0},
+            reveal:"Trial-by-fire (psych safety risk).",
+            traits:{empathy:-2, conflict_tolerance:+1}
+          }
+        ]
+      },
+      {
+        ep:"E14",
+        title:"Episode 14 — The Cultural Mismatch",
+        sceneTitle:"Chapter 14: Old World, New Rules",
+        theme:"culture fit",
+        text:`Mark is skilled, but dismisses collaboration, refuses new tools, and undermines inclusive norms.
+Mark says:
+“This culture stuff is fluff. I’m here to get results.”`,
+        choices:[
+          { label:"A) “Fine—just hit your numbers.”",
+            delta:{trust:-15,risk:+20,morale:-20,ai:-10},
+            reveal:"Culture erosion (harm tolerated).",
+            traits:{task_focus:+2, empathy:-2, bias_risk:+1}
+          },
+          { label:"B) “Results matter—and culture is how we get them. Define 2–3 non-negotiables.”",
+            delta:{trust:+5,risk:-5,morale:+10,ai:+5},
+            reveal:"Boundary + coaching (standards explicit).",
+            traits:{conflict_tolerance:+2, coaching:+1, empathy:+1}
+          },
+          { label:"C) “Support 30–60 days, then decide transition ethically.”",
+            delta:{trust:+10,risk:0,morale:+10,ai:+10},
+            reveal:"Firm + humane (ethical pathway).",
+            traits:{coaching:+2, resilience:+1, self_awareness:+1}
+          },
+          { label:"D) “If you don’t like it, you can leave.”",
+            delta:{trust:-20,risk:+10,morale:-10,ai:0},
+            reveal:"Threat-based leadership (retention hit).",
+            traits:{empathy:-2, conflict_tolerance:+1}
+          }
+        ]
+      },
+      {
+        ep:"E15",
+        title:"Episode 15 — Leadership Mirror Finale",
+        sceneTitle:"Chapter 15: The Playback",
+        theme:"reflection",
+        text:`A montage plays of your key decisions.
+The system asks:
+“When pressure rises, what do you default to?”`,
+        choices:[
+          { label:"A) “Structure and KPIs.”",
+            delta:{trust:0,risk:+5,morale:0,ai:+10},
+            reveal:"Strong operator; build relational depth.",
+            traits:{task_focus:+2, coaching:-1}
+          },
+          { label:"B) “Empathy and safety.”",
+            delta:{trust:+10,risk:-10,morale:+10,ai:0},
+            reveal:"Strong connector; sharpen clarity & standards.",
+            traits:{empathy:+2, conflict_tolerance:-1}
+          },
+          { label:"C) “Coaching and growth.”",
+            delta:{trust:+10,risk:-10,morale:+5,ai:+10},
+            reveal:"Talent multiplier; sustainable leader.",
+            traits:{coaching:+2, adaptability_ai:+1, self_awareness:+1}
+          },
+          { label:"D) “Avoid conflict until it explodes.”",
+            delta:{trust:-10,risk:+15,morale:-10,ai:-5},
+            reveal:"Key dev area: courageous conversations.",
+            traits:{conflict_tolerance:-2, resilience:-1}
+          }
+        ]
+      }
+    ]
+  }
+];
+
+const DEFAULT_STATE = {
+  trust:50, risk:50, morale:50, ai:50,
+  traits:{ empathy:0, coaching:0, task_focus:0, adaptability_ai:0, self_awareness:0, conflict_tolerance:0, resilience:0, bias_risk:0 },
+  history:[],
+  currentSeasonId:"S1",
+  currentEpisodeIndex:0,
+  episodeStep:1,
+  episodeValence:null,
+  step1ChoiceIndex:null,
+  lastOutcome:null
+};
+
+let state = loadState();
+
+function clamp(n){ return Math.max(0, Math.min(100, n)); }
+function nowISO(){ return new Date().toISOString(); }
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem("cultureShiftState_v2");
+    if(!raw) return structuredClone(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    return Object.assign(structuredClone(DEFAULT_STATE), parsed);
+  }catch{
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+function saveState(){ localStorage.setItem("cultureShiftState_v2", JSON.stringify(state)); }
+
+function setBar(el, value, flavor){
+  el.style.width = value + "%";
+  let color;
+  if(flavor==="risk"){
+    color = value<=35 ? "var(--good)" : value<=65 ? "var(--warn)" : "var(--bad)";
+  } else {
+    color = value>=65 ? "var(--good)" : value>=40 ? "var(--warn)" : "var(--bad)";
+  }
+  el.style.background = color;
+}
+function traitLabel(k){
+  const map = { empathy:"Emotional Intelligence", coaching:"Coaching Strength", task_focus:"Task Focus", adaptability_ai:"AI Adaptability",
+    self_awareness:"Self-Awareness", conflict_tolerance:"Conflict Tolerance", resilience:"Resilience", bias_risk:"Bias Risk" };
+  return map[k] || k;
+}
+function computeArchetype(){
+  const t = state.traits;
+  const empathy = t.empathy, coaching = t.coaching, task = t.task_focus, ai = t.adaptability_ai, conflict = t.conflict_tolerance;
+  if(coaching >= 6 && empathy >= 4) return "Talent Multiplier Coach";
+  if(empathy >= 6 && task < 4) return "Relational Safety Builder";
+  if(task >= 6 && empathy < 4) return "Operational Driver";
+  if(ai >= 6 && coaching >= 4) return "Change Architect";
+  if(conflict < -2 && empathy >= 4) return "Harmony-Seeking Avoider";
+  return "Balanced Builder";
+}
+function computeBadge(){
+  const t = state.trust, a = state.ai, m = state.morale, r = state.risk;
+  if(t>=65 && a>=65 && m>=60 && r<=45) return "Transformation Readiness: GOLD";
+  if(t>=55 && a>=55 && r<=55) return "Transformation Readiness: SILVER";
+  return "Transformation Readiness: BRONZE";
+}
+
+function isPositiveFromDelta(delta){
+  const trustOK = (delta.trust||0) >= 0;
+  const riskOK  = (delta.risk||0) <= 0;
+  return (trustOK && riskOK) ? "positive" : "negative";
+}
+
+function generateFollowUpScene(ep, step, valence){
+  const baseTitle = ep.sceneTitle.replace("Chapter", "Chapter");
+  const prefix = step === 2 ? "Step 2" : "Step 3";
+
+  const posIntro = {
+    "retention + trust": "Alex stays in the conversation. Their shoulders drop slightly.",
+    "stress + workload": "Maya exhales. The tension eases a bit.",
+    "feedback + trust": "Alex pauses. The defensiveness softens.",
+    "retention interview":"Jordan engages. They’re more honest now.",
+    "team conflict":"The room quiets. People look relieved you intervened.",
+    "recognition":"Lina makes eye contact for the first time in days.",
+    "change anxiety":"The group seems calmer. You’ve reduced the uncertainty.",
+    "upskilling":"Tariq nods. The barrier is now practical, not emotional.",
+    "change fatigue":"The team leans in. They feel heard.",
+    "accountability":"Chris listens. The topic is uncomfortable, but safe.",
+    "toxic high performer":"Nina’s expression changes—she realizes it’s serious.",
+    "difficult news":"Elena’s emotions rise, but she feels respected.",
+    "potential spotting":"The senior leader becomes curious instead of dismissive.",
+    "culture fit":"Mark stops arguing and starts negotiating.",
+    "reflection":"You’re aware of your default pattern—and that’s power."
+  }[ep.theme] || "The conversation shifts. You have a window to lead.";
+
+  const negIntro = {
+    "retention + trust": "Alex shuts down. Their voice gets colder.",
+    "stress + workload": "Maya smiles politely, but withdraws.",
+    "feedback + trust": "Alex crosses arms. The trust bank drops.",
+    "retention interview":"Jordan becomes guarded. They give vague answers.",
+    "team conflict":"The room splits—some amused, some uncomfortable.",
+    "recognition":"Lina disengages further. You feel the missed moment.",
+    "change anxiety":"The group’s fear grows. Rumors fill the gap.",
+    "upskilling":"Tariq looks frustrated. The message landed as blame.",
+    "change fatigue":"The team’s energy drops. Resistance increases.",
+    "accountability":"Chris hears only criticism or only comfort—either way, clarity is missing.",
+    "toxic high performer":"Nina reads it as permission. Team morale suffers.",
+    "difficult news":"Elena feels dismissed. Trust collapses fast.",
+    "potential spotting":"The senior leader’s bias strengthens and spreads.",
+    "culture fit":"Mark becomes more rigid. Others watch how you respond.",
+    "reflection":"You notice the pattern too late—can you interrupt it now?"
+  }[ep.theme] || "The conversation tightens. You must recover quickly.";
+
+  const intro = (valence==="positive") ? posIntro : negIntro;
+
+  let q;
+  if(step===2){
+    q = (valence==="positive")
+      ? "Now is the moment to deepen. What do you do next?"
+      : "You feel the crack widen. What do you do to repair?";
+  } else {
+    q = (valence==="positive")
+      ? "You’ve built momentum. How do you turn it into action and commitment?"
+      : "Final chance in this episode: can you bounce back and re-anchor trust?";
+  }
+
+  const themeLine = {
+    "retention + trust":"Focus: emotional safety + stay factors.",
+    "stress + workload":"Focus: stress check-in + workload trade-offs.",
+    "feedback + trust":"Focus: intent vs impact + clear standards.",
+    "retention interview":"Focus: stay/go map + sensitive salary talk.",
+    "team conflict":"Focus: boundaries + repairing team dynamic.",
+    "recognition":"Focus: specific recognition + motivation language.",
+    "change anxiety":"Focus: what we know/don’t + next update date.",
+    "upskilling":"Focus: protected learning time + skill gaps.",
+    "change fatigue":"Focus: stop doing list + pacing change.",
+    "accountability":"Focus: care AND clarity + commitment.",
+    "toxic high performer":"Focus: influence vs performance + non-negotiables.",
+    "difficult news":"Focus: dignity + fairness + forward path.",
+    "potential spotting":"Focus: evidence-based potential + delegation.",
+    "culture fit":"Focus: culture non-negotiables + ethical redirect.",
+    "reflection":"Focus: awareness → behavior change."
+  }[ep.theme] || "Focus: balance empathy + business.";
+
+  const choices = [
+    { label:"A) Name what you observe + validate + ask one open question.",
+      delta: (valence==="positive") ? {trust:+12, risk:-8, morale:+8, ai:+5} : {trust:+18, risk:-12, morale:+10, ai:+5},
+      reveal:"Repair language + curiosity increases safety and truth.",
+      traits:{empathy:+2, coaching:+1, self_awareness:+1}
+    },
+    { label:"B) Align on a small next step with timeline + check-in.",
+      delta: (valence==="positive") ? {trust:+10, risk:-6, morale:+6, ai:+8} : {trust:+12, risk:-8, morale:+6, ai:+8},
+      reveal:"You convert talk into action without losing care.",
+      traits:{task_focus:+1, coaching:+2, resilience:+1}
+    },
+    { label:"C) Over-explain your intent and defend the decision.",
+      delta: (valence==="positive") ? {trust:-6, risk:+6, morale:-4, ai:0} : {trust:-10, risk:+10, morale:-6, ai:0},
+      reveal:"Overjustification signals insecurity; trust drains.",
+      traits:{self_awareness:-1, conflict_tolerance:-1}
+    },
+    { label:"D) Pressure for closure: “We’re done—back to work.”",
+      delta: (valence==="positive") ? {trust:-12, risk:+12, morale:-10, ai:0} : {trust:-18, risk:+18, morale:-12, ai:0},
+      reveal:"Forced closure increases disengagement and risk.",
+      traits:{task_focus:+2, empathy:-2}
+    }
+  ];
+
+  return {
+    sceneTitle: `${baseTitle} — ${prefix}`,
+    text: `${intro}
+
+${themeLine}
+
+${q}`,
+    choices
+  };
+}
+
+function renderTabs(){
+  const el = document.getElementById("tabs");
+  el.innerHTML = "";
+  SEASONS.forEach(s=>{
+    const b = document.createElement("div");
+    b.className = "tab" + (s.id===state.currentSeasonId ? " active":"");
+    b.textContent = s.name;
+    b.onclick = ()=>switchSeason(s.id);
+    el.appendChild(b);
+  });
+}
+function getSeason(){ return SEASONS.find(s=>s.id===state.currentSeasonId) || SEASONS[0]; }
+function getEpisode(){
+  const s = getSeason();
+  const i = Math.max(0, Math.min(s.episodes.length-1, state.currentEpisodeIndex));
+  return s.episodes[i];
+}
+
+function renderDashboard(){
+  trust.textContent = state.trust;
+  risk.textContent = state.risk;
+  morale.textContent = state.morale;
+  ai.textContent = state.ai;
+
+  setBar(trustBar, state.trust, "pos");
+  setBar(riskBar, state.risk, "risk");
+  setBar(moraleBar, state.morale, "pos");
+  setBar(aiBar, state.ai, "pos");
+
+  archetypePill.textContent = "Archetype: " + computeArchetype();
+  badgePill.textContent = "Badge: " + computeBadge();
+
+  const tagEl = document.getElementById("traitTags");
+  tagEl.innerHTML = "";
+  const entries = Object.entries(state.traits)
+    .map(([k,v])=>({k,v}))
+    .sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))
+    .slice(0,10);
+
+  entries.forEach(e=>{
+    const t = document.createElement("span");
+    t.className = "tag";
+    const dir = e.v>0 ? "↑" : e.v<0 ? "↓" : "•";
+    t.textContent = `${traitLabel(e.k)} ${dir} (${e.v})`;
+    tagEl.appendChild(t);
+  });
+}
+
+function getCurrentScene(ep){
+  if(state.episodeStep === 1){
+    return {sceneTitle: ep.sceneTitle, text: ep.text, choices: ep.choices};
+  }
+  if(!state.episodeValence){ state.episodeValence = "negative"; }
+  return generateFollowUpScene(ep, state.episodeStep, state.episodeValence);
+}
+
+function renderScene(){
+  renderTabs();
+  renderDashboard();
+
+  const season = getSeason();
+  const ep = getEpisode();
+  const scene = getCurrentScene(ep);
+
+  seasonPill.textContent = `Season: ${season.id} — ${season.subtitle}`;
+  episodePill.textContent = `Episode: ${ep.ep} — ${ep.title} (Step ${state.episodeStep}/3)`;
+
+  sceneTitle.textContent = scene.sceneTitle;
+  sceneText.textContent = scene.text;
+
+  const cEl = document.getElementById("choices");
+  cEl.innerHTML = "";
+  scene.choices.forEach((c, idx)=>{
+    const btn = document.createElement("button");
+    btn.className = "choiceBtn";
+    btn.textContent = c.label;
+    btn.onclick = ()=>pickChoice(idx, c, ep, season);
+    cEl.appendChild(btn);
+  });
+
+  if(state.lastOutcome){ showOutcome(state.lastOutcome); }
+  else { closeOutcome(); }
+}
+
+function showOutcome(o){
+  const oc = document.getElementById("outcomeCard");
+  oc.classList.remove("hidden");
+  const fmt = v => (v===0||v===undefined) ? "0" : (v>0?`+${v}`:`${v}`);
+  outcomeStats.textContent = `Trust ${fmt(o.delta.trust)} • Retention Risk ${fmt(o.delta.risk)} • Morale ${fmt(o.delta.morale)} • AI ${fmt(o.delta.ai)}`;
+  outcomeReveal.textContent = o.reveal || "—";
+}
+function closeOutcome(){
+  const oc = document.getElementById("outcomeCard");
+  oc.classList.add("hidden");
+  state.lastOutcome = null;
+  saveState();
+}
+
+function applyDelta(delta){
+  state.trust = clamp(state.trust + (delta.trust||0));
+  state.risk  = clamp(state.risk  + (delta.risk||0));
+  state.morale= clamp(state.morale+ (delta.morale||0));
+  state.ai    = clamp(state.ai    + (delta.ai||0));
+}
+function applyTraits(traits){
+  if(!traits) return;
+  Object.keys(traits).forEach(k=>{
+    if(state.traits[k] === undefined) state.traits[k] = 0;
+    state.traits[k] += traits[k];
+  });
+}
+
+function pickChoice(choiceIndex, choiceObj, ep, season){
+  applyDelta(choiceObj.delta || {});
+  applyTraits(choiceObj.traits || {});
+
+  if(state.episodeStep === 1){
+    state.episodeValence = isPositiveFromDelta(choiceObj.delta || {});
+    state.step1ChoiceIndex = choiceIndex;
+  }
+
+  state.history.push({
+    seasonId: season.id, ep: ep.ep, episodeTitle: ep.title,
+    step: state.episodeStep, valence: state.episodeValence,
+    choiceIndex, choiceLabel: choiceObj.label,
+    reveal: choiceObj.reveal, delta: choiceObj.delta,
+    ts: nowISO()
+  });
+
+  state.lastOutcome = { delta: choiceObj.delta, reveal: choiceObj.reveal };
+  saveState();
+  renderDashboard();
+  showOutcome(state.lastOutcome);
+  window.scrollTo({top:document.body.scrollHeight, behavior:"smooth"});
+}
+
+function continueAfterOutcome(){
+  state.lastOutcome = null;
+
+  if(state.episodeStep < 3){
+    state.episodeStep += 1;
+    saveState();
+    renderScene();
+    window.scrollTo({top:0, behavior:"smooth"});
+    return;
+  }
+  nextScene(true);
+}
+
+function switchSeason(seasonId){
+  state.currentSeasonId = seasonId;
+  state.currentEpisodeIndex = 0;
+  state.episodeStep = 1;
+  state.episodeValence = null;
+  state.step1ChoiceIndex = null;
+  state.lastOutcome = null;
+  saveState();
+  renderScene();
+}
+
+function nextScene(fromStep3=false){
+  const season = getSeason();
+  if(fromStep3){
+    state.currentEpisodeIndex = Math.min(season.episodes.length-1, state.currentEpisodeIndex+1);
+  }
+  state.episodeStep = 1;
+  state.episodeValence = null;
+  state.step1ChoiceIndex = null;
+  state.lastOutcome = null;
+  saveState();
+  renderScene();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function prevScene(){
+  state.currentEpisodeIndex = Math.max(0, state.currentEpisodeIndex-1);
+  state.episodeStep = 1;
+  state.episodeValence = null;
+  state.step1ChoiceIndex = null;
+  state.lastOutcome = null;
+  saveState();
+  renderScene();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function resetAll(){
+  if(!confirm("Reset all progress, scores, and history?")) return;
+  state = structuredClone(DEFAULT_STATE);
+  saveState();
+  renderScene();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+renderScene();
+</script>
+</body>
+</html>
